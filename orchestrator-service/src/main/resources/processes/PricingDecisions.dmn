@@ -1,0 +1,3319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="pricing-decisions-definitions" name="PricingDecisions" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.45.0">
+  <inputData id="in_pageCount" name="pageCount" />
+  <inputData id="in_duplexPrinting" name="duplexPrinting" />
+  <inputData id="in_paperFormat" name="paperFormat" />
+  <inputData id="in_color" name="color" />
+  <inputData id="in_destination" name="destination" />
+  <inputData id="in_serviceType" name="serviceType" />
+  <inputData id="in_clientSegment" name="clientSegment" />
+  <inputData id="in_clientMonthlyVolume" name="clientMonthlyVolume" />
+  <inputData id="in_shippingMode" name="shippingMode" />
+  <decision id="DocumentWeightRange" name="DocumentWeightRange" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_dwr_pf">
+      <requiredInput href="#in_paperFormat" />
+    </informationRequirement>
+    <informationRequirement id="ir_dwr_pc">
+      <requiredInput href="#in_pageCount" />
+    </informationRequirement>
+    <informationRequirement id="ir_dwr_dp">
+      <requiredInput href="#in_duplexPrinting" />
+    </informationRequirement>
+    <decisionTable id="dt_DocumentWeightRange" hitPolicy="FIRST">
+      <input id="in_dwr_pf" label="Paper Format / Weight">
+        <inputExpression id="ie_dwr_pf" typeRef="string">
+          <text>paperFormat</text>
+        </inputExpression>
+      </input>
+      <input id="in_dwr_dp" label="Duplex Printing">
+        <inputExpression id="ie_dwr_dp" typeRef="boolean">
+          <text>duplexPrinting</text>
+        </inputExpression>
+      </input>
+      <input id="in_dwr_pc" label="Page Count">
+        <inputExpression id="ie_dwr_pc" typeRef="integer">
+          <text>pageCount</text>
+        </inputExpression>
+      </input>
+      <output id="out_dwr" label="Weight Range" name="weightRange" typeRef="string" />
+      <rule id="rule_dwr_80_a4_s_lt20">
+        <inputEntry id="ie_dwr_80_a4_s_lt20_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_lt20_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_lt20_d">
+          <text>[1..2]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_s_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_s_2050">
+        <inputEntry id="ie_dwr_80_a4_s_2050_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_2050_d">
+          <text>[3..8]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_s_50100">
+        <inputEntry id="ie_dwr_80_a4_s_50100_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_50100_d">
+          <text>[9..18]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_s_100250">
+        <inputEntry id="ie_dwr_80_a4_s_100250_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_100250_d">
+          <text>[19..47]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_s_250p">
+        <inputEntry id="ie_dwr_80_a4_s_250p_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_s_250p_d">
+          <text>&gt;= 48</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_d_lt20">
+        <inputEntry id="ie_dwr_80_a4_d_lt20_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_lt20_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_lt20_d">
+          <text>[1..4]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_d_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_d_2050">
+        <inputEntry id="ie_dwr_80_a4_d_2050_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_2050_d">
+          <text>[5..16]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_d_50100">
+        <inputEntry id="ie_dwr_80_a4_d_50100_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_50100_d">
+          <text>[17..36]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_d_100250">
+        <inputEntry id="ie_dwr_80_a4_d_100250_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_100250_d">
+          <text>[37..94]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a4_d_250p">
+        <inputEntry id="ie_dwr_80_a4_d_250p_b">
+          <text>"A4(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a4_d_250p_d">
+          <text>&gt;= 95</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a4_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_s_lt20">
+        <inputEntry id="ie_dwr_90_a4_s_lt20_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_lt20_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_lt20_d">
+          <text>[1..2]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_s_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_s_2050">
+        <inputEntry id="ie_dwr_90_a4_s_2050_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_2050_d">
+          <text>[3..7]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_s_50100">
+        <inputEntry id="ie_dwr_90_a4_s_50100_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_50100_d">
+          <text>[8..16]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_s_100250">
+        <inputEntry id="ie_dwr_90_a4_s_100250_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_100250_d">
+          <text>[17..42]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_s_250p">
+        <inputEntry id="ie_dwr_90_a4_s_250p_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_s_250p_d">
+          <text>&gt;= 43</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_d_lt20">
+        <inputEntry id="ie_dwr_90_a4_d_lt20_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_lt20_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_lt20_d">
+          <text>[1..4]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_d_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_d_2050">
+        <inputEntry id="ie_dwr_90_a4_d_2050_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_2050_d">
+          <text>[5..14]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_d_50100">
+        <inputEntry id="ie_dwr_90_a4_d_50100_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_50100_d">
+          <text>[15..32]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_d_100250">
+        <inputEntry id="ie_dwr_90_a4_d_100250_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_100250_d">
+          <text>[33..84]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a4_d_250p">
+        <inputEntry id="ie_dwr_90_a4_d_250p_b">
+          <text>"A4(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a4_d_250p_d">
+          <text>&gt;= 85</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a4_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_s_lt20">
+        <inputEntry id="ie_dwr_120_a4_s_lt20_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_lt20_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_lt20_d">
+          <text>1</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_s_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_s_2050">
+        <inputEntry id="ie_dwr_120_a4_s_2050_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_2050_d">
+          <text>[2..5]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_s_50100">
+        <inputEntry id="ie_dwr_120_a4_s_50100_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_50100_d">
+          <text>[6..12]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_s_100250">
+        <inputEntry id="ie_dwr_120_a4_s_100250_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_100250_d">
+          <text>[13..31]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_s_250p">
+        <inputEntry id="ie_dwr_120_a4_s_250p_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_s_250p_d">
+          <text>&gt;= 32</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_d_lt20">
+        <inputEntry id="ie_dwr_120_a4_d_lt20_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_lt20_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_lt20_d">
+          <text>[1..2]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_d_lt20">
+          <text>"&lt;20g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_d_2050">
+        <inputEntry id="ie_dwr_120_a4_d_2050_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_2050_d">
+          <text>[3..10]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_d_50100">
+        <inputEntry id="ie_dwr_120_a4_d_50100_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_50100_d">
+          <text>[11..24]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_d_100250">
+        <inputEntry id="ie_dwr_120_a4_d_100250_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_100250_d">
+          <text>[25..62]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a4_d_250p">
+        <inputEntry id="ie_dwr_120_a4_d_250p_b">
+          <text>"A4(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a4_d_250p_d">
+          <text>&gt;= 63</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a4_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_s_2050">
+        <inputEntry id="ie_dwr_80_a3_s_2050_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_2050_d">
+          <text>[1..3]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_s_50100">
+        <inputEntry id="ie_dwr_80_a3_s_50100_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_50100_d">
+          <text>[4..8]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_s_100250">
+        <inputEntry id="ie_dwr_80_a3_s_100250_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_100250_d">
+          <text>[9..22]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_s_250p">
+        <inputEntry id="ie_dwr_80_a3_s_250p_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_s_250p_d">
+          <text>&gt;= 23</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_d_2050">
+        <inputEntry id="ie_dwr_80_a3_d_2050_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_2050_d">
+          <text>[1..6]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_d_50100">
+        <inputEntry id="ie_dwr_80_a3_d_50100_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_50100_d">
+          <text>[7..16]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_d_100250">
+        <inputEntry id="ie_dwr_80_a3_d_100250_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_100250_d">
+          <text>[17..44]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_80_a3_d_250p">
+        <inputEntry id="ie_dwr_80_a3_d_250p_b">
+          <text>"A3(80g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_80_a3_d_250p_d">
+          <text>&gt;= 45</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_80_a3_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_s_2050">
+        <inputEntry id="ie_dwr_90_a3_s_2050_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_2050_d">
+          <text>[1..3]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_s_50100">
+        <inputEntry id="ie_dwr_90_a3_s_50100_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_50100_d">
+          <text>[4..7]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_s_100250">
+        <inputEntry id="ie_dwr_90_a3_s_100250_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_100250_d">
+          <text>[8..20]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_s_250p">
+        <inputEntry id="ie_dwr_90_a3_s_250p_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_s_250p_d">
+          <text>&gt;= 21</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_d_2050">
+        <inputEntry id="ie_dwr_90_a3_d_2050_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_2050_d">
+          <text>[1..6]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_d_50100">
+        <inputEntry id="ie_dwr_90_a3_d_50100_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_50100_d">
+          <text>[7..14]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_d_100250">
+        <inputEntry id="ie_dwr_90_a3_d_100250_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_100250_d">
+          <text>[15..40]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_90_a3_d_250p">
+        <inputEntry id="ie_dwr_90_a3_d_250p_b">
+          <text>"A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_90_a3_d_250p_d">
+          <text>&gt;= 41</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_90_a3_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_s_2050">
+        <inputEntry id="ie_dwr_120_a3_s_2050_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_2050_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_2050_d">
+          <text>[1..2]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_s_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_s_50100">
+        <inputEntry id="ie_dwr_120_a3_s_50100_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_50100_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_50100_d">
+          <text>[3..5]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_s_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_s_100250">
+        <inputEntry id="ie_dwr_120_a3_s_100250_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_100250_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_100250_d">
+          <text>[6..15]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_s_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_s_250p">
+        <inputEntry id="ie_dwr_120_a3_s_250p_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_250p_c">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_s_250p_d">
+          <text>&gt;= 16</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_s_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_d_2050">
+        <inputEntry id="ie_dwr_120_a3_d_2050_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_2050_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_2050_d">
+          <text>[1..4]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_d_2050">
+          <text>"20-50g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_d_50100">
+        <inputEntry id="ie_dwr_120_a3_d_50100_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_50100_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_50100_d">
+          <text>[5..10]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_d_50100">
+          <text>"50-100g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_d_100250">
+        <inputEntry id="ie_dwr_120_a3_d_100250_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_100250_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_100250_d">
+          <text>[11..30]</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_d_100250">
+          <text>"100-250g"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_120_a3_d_250p">
+        <inputEntry id="ie_dwr_120_a3_d_250p_b">
+          <text>"A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_250p_c">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_120_a3_d_250p_d">
+          <text>&gt;= 31</text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_120_a3_d_250p">
+          <text>"250g+"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_dwr_catchall">
+        <inputEntry id="ie_dwr_ca_b">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_ca_c">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ie_dwr_ca_d">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oe_dwr_ca">
+          <text>"UNKNOWN"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="ShippingModeSelector" name="ShippingModeSelector" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_sms_st">
+      <requiredInput href="#in_serviceType" />
+    </informationRequirement>
+    <informationRequirement id="ir_sms_de">
+      <requiredInput href="#in_destination" />
+    </informationRequirement>
+    <decisionTable id="dt_ShippingModeSelector" hitPolicy="FIRST">
+      <input id="in_sms_st" label="Service Type">
+        <inputExpression id="ie_sms_st" typeRef="string">
+          <text>serviceType</text>
+        </inputExpression>
+      </input>
+      <input id="in_sms_dest" label="Destination">
+        <inputExpression id="ie_sms_dest" typeRef="string">
+          <text>destination</text>
+        </inputExpression>
+      </input>
+      <output id="out_sms" label="Shipping Mode" name="shippingMode" typeRef="string" />
+      <rule id="rule_sms_electronique">
+        <inputEntry id="rule_sms_electronique_a">
+          <text>"Electronique"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_electronique_b">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="rule_sms_electronique_out">
+          <text>"LRE"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_rapide">
+        <inputEntry id="rule_sms_rapide_a">
+          <text>"Rapide"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_rapide_b">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="rule_sms_rapide_out">
+          <text>"Prioritaire J+1"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_standard">
+        <inputEntry id="rule_sms_standard_a">
+          <text>"Standard"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_standard_b">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="rule_sms_standard_out">
+          <text>"Standard J+3"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_eco_fr">
+        <inputEntry id="rule_sms_eco_fr_a">
+          <text>"Economique"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_eco_fr_b">
+          <text>"France"</text>
+        </inputEntry>
+        <outputEntry id="rule_sms_eco_fr_out">
+          <text>"Ecopli J+4"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_eco_intl">
+        <inputEntry id="rule_sms_eco_intl_a">
+          <text>"Economique"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_eco_intl_b">
+          <text>"Europe","International"</text>
+        </inputEntry>
+        <outputEntry id="rule_sms_eco_intl_out">
+          <text>"Standard J+3"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_certifie_fr">
+        <inputEntry id="rule_sms_certifie_fr_a">
+          <text>"Certifié"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_certifie_fr_b">
+          <text>"France"</text>
+        </inputEntry>
+        <outputEntry id="rule_sms_certifie_fr_out">
+          <text>"Recommandé AR"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_suivi">
+        <inputEntry id="rule_sms_suivi_a">
+          <text>"Suivi"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_suivi_b">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="rule_sms_suivi_out">
+          <text>"Lettre Suivie"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_certifie_intl">
+        <inputEntry id="rule_sms_certifie_intl_a">
+          <text>"Certifié"</text>
+        </inputEntry>
+        <inputEntry id="rule_sms_certifie_intl_b">
+          <text>"Europe","International"</text>
+        </inputEntry>
+        <outputEntry id="rule_sms_certifie_intl_out">
+          <text>"NO_ELIGIBLE_MODE"</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sms_catchall">
+        <inputEntry id="rule_sms_catchall_a">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="rule_sms_catchall_b">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="rule_sms_catchall_out">
+          <text>"NO_ELIGIBLE_MODE"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="ServiceProfile" name="ServiceProfile" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_d9_sm">
+      <requiredDecision href="#ShippingModeSelector" />
+    </informationRequirement>
+    <decisionTable id="dt_ServiceProfile">
+      <input id="in_sp_mode" label="Shipping Mode">
+        <inputExpression id="ie_sp_mode" typeRef="string">
+          <text>shippingMode</text>
+        </inputExpression>
+      </input>
+      <output id="out_sp_rp" label="Requires Printing" name="requiresPrinting" typeRef="boolean" />
+      <output id="out_sp_pd" label="Postage Discountable" name="postageDiscountable" typeRef="boolean" />
+      <rule id="rule_sp_no_eligible">
+        <inputEntry id="ie_sp_noelig">
+          <text>"NO_ELIGIBLE_MODE"</text>
+        </inputEntry>
+        <outputEntry id="oe_sp_noelig_rp">
+          <text>false</text>
+        </outputEntry>
+        <outputEntry id="oe_sp_noelig_pd">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sp_lre">
+        <inputEntry id="ie_sp_lre">
+          <text>"LRE"</text>
+        </inputEntry>
+        <outputEntry id="oe_sp_lre_rp">
+          <text>false</text>
+        </outputEntry>
+        <outputEntry id="oe_sp_lre_pd">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sp_certified">
+        <inputEntry id="ie_sp_cert">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <outputEntry id="oe_sp_cert_rp">
+          <text>true</text>
+        </outputEntry>
+        <outputEntry id="oe_sp_cert_pd">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_sp_catchall">
+        <inputEntry id="ie_sp_ca">
+          <text>not("LRE", "Recommandé AR", "NO_ELIGIBLE_MODE")</text>
+        </inputEntry>
+        <outputEntry id="oe_sp_ca_rp">
+          <text>true</text>
+        </outputEntry>
+        <outputEntry id="oe_sp_ca_pd">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="PrintingCost" name="PrintingCost" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_d6_pc">
+      <requiredInput href="#in_pageCount" />
+    </informationRequirement>
+    <informationRequirement id="ir_d6_co">
+      <requiredInput href="#in_color" />
+    </informationRequirement>
+    <informationRequirement id="ir_d6_pf">
+      <requiredInput href="#in_paperFormat" />
+    </informationRequirement>
+    <informationRequirement id="ir_d6_dp">
+      <requiredInput href="#in_duplexPrinting" />
+    </informationRequirement>
+    <informationRequirement id="ir_d6_sp">
+      <requiredDecision href="#ServiceProfile" />
+    </informationRequirement>
+    <decisionTable id="dt_PrintingCost" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_pc_rp" label="Requires Printing">
+        <inputExpression id="ie_pc_rp" typeRef="boolean">
+          <text>requiresPrinting</text>
+        </inputExpression>
+      </input>
+      <input id="in_pc_cnt" label="Page Count">
+        <inputExpression id="ie_pc_cnt" typeRef="integer">
+          <text>pageCount</text>
+        </inputExpression>
+      </input>
+      <input id="in_pc_color" label="Color">
+        <inputExpression id="ie_pc_color" typeRef="string">
+          <text>color</text>
+        </inputExpression>
+      </input>
+      <input id="in_pc_format" label="Paper Format / Weight">
+        <inputExpression id="ie_pc_format" typeRef="string">
+          <text>paperFormat</text>
+        </inputExpression>
+      </input>
+      <input id="in_pc_duplex" label="Duplex Printing">
+        <inputExpression id="ie_pc_duplex" typeRef="boolean">
+          <text>duplexPrinting</text>
+        </inputExpression>
+      </input>
+      <output id="out_pc" label="Unit Printing Cost (EUR)" name="unitPrintingCost" typeRef="double" />
+      <rule id="rule_ci_0">
+        <inputEntry id="ient_ci_0_rp">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_0_cnt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_0_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_0_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_0_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_0">
+          <text>0.0</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_1">
+        <inputEntry id="ient_ci_1_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_1_cnt">
+          <text>[1..4]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_1_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_1_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_1_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_1">
+          <text>0.15</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_2">
+        <inputEntry id="ient_ci_2_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_2_cnt">
+          <text>[5..10]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_2_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_2_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_2_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_2">
+          <text>0.28</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_3">
+        <inputEntry id="ient_ci_3_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_3_cnt">
+          <text>[11..20]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_3_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_3_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_3_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_3">
+          <text>0.48</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_4">
+        <inputEntry id="ient_ci_4_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_4_cnt">
+          <text>&gt; 20</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_4_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_4_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_4_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_4">
+          <text>0.72</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_5">
+        <inputEntry id="ient_ci_5_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_5_cnt">
+          <text>[1..4]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_5_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_5_fmt">
+          <text>"A4(90g)","A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_5_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_5">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_6">
+        <inputEntry id="ient_ci_6_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_6_cnt">
+          <text>&gt;= 5</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_6_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_6_fmt">
+          <text>"A4(90g)","A3(90g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_6_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_6">
+          <text>0.03</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_7">
+        <inputEntry id="ient_ci_7_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_7_cnt">
+          <text>[1..4]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_7_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_7_fmt">
+          <text>"A4(120g)","A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_7_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_7">
+          <text>0.04</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_8">
+        <inputEntry id="ient_ci_8_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_8_cnt">
+          <text>&gt;= 5</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_8_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_8_fmt">
+          <text>"A4(120g)","A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_8_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_8">
+          <text>0.07</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_9">
+        <inputEntry id="ient_ci_9_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_9_cnt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_9_col">
+          <text>"Couleur"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_9_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_9_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_9">
+          <text>0.14</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_10">
+        <inputEntry id="ient_ci_10_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_10_cnt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_10_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_10_fmt">
+          <text>"A3(80g)","A3(90g)","A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_10_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_10">
+          <text>0.18</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_11">
+        <inputEntry id="ient_ci_11_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_11_cnt">
+          <text>&gt; 20</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_11_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_11_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_11_dup">
+          <text>true</text>
+        </inputEntry>
+        <outputEntry id="oent_ci_11">
+          <text>0.03</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_12">
+        <inputEntry id="ient_ci_12_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_12_cnt">
+          <text>[11..20]</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_12_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_12_fmt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_12_dup">
+          <text>true</text>
+        </inputEntry>
+        <outputEntry id="oent_ci_12">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_13">
+        <inputEntry id="ient_ci_13_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_13_cnt">
+          <text>&gt; 20</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_13_col">
+          <text>"Couleur"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_13_fmt">
+          <text>"A3(80g)","A3(90g)","A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_13_dup">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ci_13">
+          <text>0.07</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ci_14">
+        <inputEntry id="ient_ci_14_rp">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_14_cnt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_14_col">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ci_14_fmt">
+          <text>"A3(80g)","A3(90g)","A3(120g)"</text>
+        </inputEntry>
+        <inputEntry id="ient_ci_14_dup">
+          <text>true</text>
+        </inputEntry>
+        <outputEntry id="oent_ci_14">
+          <text>0.05</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="VolumeDiscountRate" name="VolumeDiscountRate" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_d7_cs">
+      <requiredInput href="#in_clientSegment" />
+    </informationRequirement>
+    <informationRequirement id="ir_d7_mv">
+      <requiredInput href="#in_clientMonthlyVolume" />
+    </informationRequirement>
+    <decisionTable id="dt_VolumeDiscountRate">
+      <input id="in_vdr_seg" label="Client Segment">
+        <inputExpression id="ie_vdr_seg" typeRef="string">
+          <text>clientSegment</text>
+        </inputExpression>
+      </input>
+      <input id="in_vdr_vol" label="Client Monthly Volume">
+        <inputExpression id="ie_vdr_vol" typeRef="integer">
+          <text>clientMonthlyVolume</text>
+        </inputExpression>
+      </input>
+      <output id="out_vdr_print" label="Printing Discount Rate" name="printingDiscountRate" typeRef="double" />
+      <output id="out_vdr_post" label="Postage Discount Rate" name="postageDiscountRate" typeRef="double" />
+      <rule id="rule_vdr_part_1">
+        <inputEntry id="is_p1_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p1_b">
+          <text>&lt; 100</text>
+        </inputEntry>
+        <outputEntry id="os_p1_i">
+          <text>0.00</text>
+        </outputEntry>
+        <outputEntry id="os_p1_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_2">
+        <inputEntry id="is_p2_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p2_b">
+          <text>[100..500)</text>
+        </inputEntry>
+        <outputEntry id="os_p2_i">
+          <text>0.00</text>
+        </outputEntry>
+        <outputEntry id="os_p2_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_3">
+        <inputEntry id="is_p3_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p3_b">
+          <text>[500..2000]</text>
+        </inputEntry>
+        <outputEntry id="os_p3_i">
+          <text>0.02</text>
+        </outputEntry>
+        <outputEntry id="os_p3_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_4">
+        <inputEntry id="is_p4_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p4_b">
+          <text>(2000..5000]</text>
+        </inputEntry>
+        <outputEntry id="os_p4_i">
+          <text>0.03</text>
+        </outputEntry>
+        <outputEntry id="os_p4_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_5">
+        <inputEntry id="is_p5_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p5_b">
+          <text>(5000..20000]</text>
+        </inputEntry>
+        <outputEntry id="os_p5_i">
+          <text>0.05</text>
+        </outputEntry>
+        <outputEntry id="os_p5_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_6">
+        <inputEntry id="is_p6_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p6_b">
+          <text>(20000..50000)</text>
+        </inputEntry>
+        <outputEntry id="os_p6_i">
+          <text>0.07</text>
+        </outputEntry>
+        <outputEntry id="os_p6_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_7">
+        <inputEntry id="is_p7_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p7_b">
+          <text>[50000..200000)</text>
+        </inputEntry>
+        <outputEntry id="os_p7_i">
+          <text>0.10</text>
+        </outputEntry>
+        <outputEntry id="os_p7_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_part_8">
+        <inputEntry id="is_p8_a">
+          <text>"Particulier"</text>
+        </inputEntry>
+        <inputEntry id="is_p8_b">
+          <text>&gt;= 200000</text>
+        </inputEntry>
+        <outputEntry id="os_p8_i">
+          <text>0.12</text>
+        </outputEntry>
+        <outputEntry id="os_p8_a">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_1">
+        <inputEntry id="im_1_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_1_b">
+          <text>&lt; 100</text>
+        </inputEntry>
+        <outputEntry id="om_1_i">
+          <text>0.00</text>
+        </outputEntry>
+        <outputEntry id="om_1_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_2">
+        <inputEntry id="im_2_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_2_b">
+          <text>[100..500)</text>
+        </inputEntry>
+        <outputEntry id="om_2_i">
+          <text>0.02</text>
+        </outputEntry>
+        <outputEntry id="om_2_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_3">
+        <inputEntry id="im_3_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_3_b">
+          <text>[500..2000]</text>
+        </inputEntry>
+        <outputEntry id="om_3_i">
+          <text>0.05</text>
+        </outputEntry>
+        <outputEntry id="om_3_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_4">
+        <inputEntry id="im_4_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_4_b">
+          <text>(2000..5000]</text>
+        </inputEntry>
+        <outputEntry id="om_4_i">
+          <text>0.07</text>
+        </outputEntry>
+        <outputEntry id="om_4_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_5">
+        <inputEntry id="im_5_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_5_b">
+          <text>(5000..20000]</text>
+        </inputEntry>
+        <outputEntry id="om_5_i">
+          <text>0.10</text>
+        </outputEntry>
+        <outputEntry id="om_5_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_6">
+        <inputEntry id="im_6_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_6_b">
+          <text>(20000..50000)</text>
+        </inputEntry>
+        <outputEntry id="om_6_i">
+          <text>0.12</text>
+        </outputEntry>
+        <outputEntry id="om_6_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_7">
+        <inputEntry id="im_7_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_7_b">
+          <text>[50000..200000)</text>
+        </inputEntry>
+        <outputEntry id="om_7_i">
+          <text>0.15</text>
+        </outputEntry>
+        <outputEntry id="om_7_a">
+          <text>0.03</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_pme_8">
+        <inputEntry id="im_8_a">
+          <text>"PME"</text>
+        </inputEntry>
+        <inputEntry id="im_8_b">
+          <text>&gt;= 200000</text>
+        </inputEntry>
+        <outputEntry id="om_8_i">
+          <text>0.18</text>
+        </outputEntry>
+        <outputEntry id="om_8_a">
+          <text>0.04</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_1">
+        <inputEntry id="ig_1_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_1_b">
+          <text>&lt; 100</text>
+        </inputEntry>
+        <outputEntry id="og_1_i">
+          <text>0.02</text>
+        </outputEntry>
+        <outputEntry id="og_1_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_2">
+        <inputEntry id="ig_2_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_2_b">
+          <text>[100..500)</text>
+        </inputEntry>
+        <outputEntry id="og_2_i">
+          <text>0.05</text>
+        </outputEntry>
+        <outputEntry id="og_2_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_3">
+        <inputEntry id="ig_3_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_3_b">
+          <text>[500..2000]</text>
+        </inputEntry>
+        <outputEntry id="og_3_i">
+          <text>0.08</text>
+        </outputEntry>
+        <outputEntry id="og_3_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_4">
+        <inputEntry id="ig_4_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_4_b">
+          <text>(2000..5000]</text>
+        </inputEntry>
+        <outputEntry id="og_4_i">
+          <text>0.10</text>
+        </outputEntry>
+        <outputEntry id="og_4_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_5">
+        <inputEntry id="ig_5_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_5_b">
+          <text>(5000..20000]</text>
+        </inputEntry>
+        <outputEntry id="og_5_i">
+          <text>0.13</text>
+        </outputEntry>
+        <outputEntry id="og_5_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_6">
+        <inputEntry id="ig_6_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_6_b">
+          <text>(20000..50000)</text>
+        </inputEntry>
+        <outputEntry id="og_6_i">
+          <text>0.15</text>
+        </outputEntry>
+        <outputEntry id="og_6_a">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_7">
+        <inputEntry id="ig_7_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_7_b">
+          <text>[50000..200000)</text>
+        </inputEntry>
+        <outputEntry id="og_7_i">
+          <text>0.18</text>
+        </outputEntry>
+        <outputEntry id="og_7_a">
+          <text>0.04</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_gc_8">
+        <inputEntry id="ig_8_a">
+          <text>"GrandCompte"</text>
+        </inputEntry>
+        <inputEntry id="ig_8_b">
+          <text>&gt;= 200000</text>
+        </inputEntry>
+        <outputEntry id="og_8_i">
+          <text>0.22</text>
+        </outputEntry>
+        <outputEntry id="og_8_a">
+          <text>0.06</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_1">
+        <inputEntry id="ia_1_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_1_b">
+          <text>&lt; 100</text>
+        </inputEntry>
+        <outputEntry id="oa_1_i">
+          <text>0.03</text>
+        </outputEntry>
+        <outputEntry id="oa_1_a">
+          <text>0.00</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_2">
+        <inputEntry id="ia_2_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_2_b">
+          <text>[100..500)</text>
+        </inputEntry>
+        <outputEntry id="oa_2_i">
+          <text>0.05</text>
+        </outputEntry>
+        <outputEntry id="oa_2_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_3">
+        <inputEntry id="ia_3_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_3_b">
+          <text>[500..2000]</text>
+        </inputEntry>
+        <outputEntry id="oa_3_i">
+          <text>0.08</text>
+        </outputEntry>
+        <outputEntry id="oa_3_a">
+          <text>0.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_4">
+        <inputEntry id="ia_4_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_4_b">
+          <text>(2000..5000]</text>
+        </inputEntry>
+        <outputEntry id="oa_4_i">
+          <text>0.10</text>
+        </outputEntry>
+        <outputEntry id="oa_4_a">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_5">
+        <inputEntry id="ia_5_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_5_b">
+          <text>(5000..20000]</text>
+        </inputEntry>
+        <outputEntry id="oa_5_i">
+          <text>0.12</text>
+        </outputEntry>
+        <outputEntry id="oa_5_a">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_6">
+        <inputEntry id="ia_6_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_6_b">
+          <text>(20000..50000)</text>
+        </inputEntry>
+        <outputEntry id="oa_6_i">
+          <text>0.15</text>
+        </outputEntry>
+        <outputEntry id="oa_6_a">
+          <text>0.02</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_7">
+        <inputEntry id="ia_7_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_7_b">
+          <text>[50000..200000)</text>
+        </inputEntry>
+        <outputEntry id="oa_7_i">
+          <text>0.18</text>
+        </outputEntry>
+        <outputEntry id="oa_7_a">
+          <text>0.04</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_vdr_adm_8">
+        <inputEntry id="ia_8_a">
+          <text>"Administration"</text>
+        </inputEntry>
+        <inputEntry id="ia_8_b">
+          <text>&gt;= 200000</text>
+        </inputEntry>
+        <outputEntry id="oa_8_i">
+          <text>0.20</text>
+        </outputEntry>
+        <outputEntry id="oa_8_a">
+          <text>0.05</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="PostageTariff" name="PostageTariff" camunda:historyTimeToLive="P180D">
+    <informationRequirement id="ir_d8_mph">
+      <requiredDecision href="#DocumentWeightRange" />
+    </informationRequirement>
+    <informationRequirement id="ir_d8_sm">
+      <requiredInput href="#in_shippingMode" />
+    </informationRequirement>
+    <informationRequirement id="ir_d8_de">
+      <requiredInput href="#in_destination" />
+    </informationRequirement>
+    <decisionTable id="dt_PostageTariff" hitPolicy="FIRST">
+      <input id="in_pt_mode" label="Shipping Mode">
+        <inputExpression id="ie_pt_mode" typeRef="string">
+          <text>shippingMode</text>
+        </inputExpression>
+      </input>
+      <input id="in_pt_dest" label="Destination">
+        <inputExpression id="ie_pt_dest" typeRef="string">
+          <text>destination</text>
+        </inputExpression>
+      </input>
+      <input id="in_pt_weight" label="Weight Range">
+        <inputExpression id="ie_pt_weight" typeRef="string">
+          <text>weightRange</text>
+        </inputExpression>
+      </input>
+      <output id="out_pt" label="Postage Cost (EUR)" name="postageCost" typeRef="double" />
+      <output id="out_pt_ws" label="Weight Surcharge (EUR)" name="weightSurcharge" typeRef="double" />
+      <output id="out_pt_el" label="Eligible" name="eligible" typeRef="boolean" />
+      <rule id="rule_ta_std_fr_lt20">
+        <inputEntry id="ient_ta_std_fr_lt20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_lt20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_fr_lt20">
+          <text>1.39</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_fr_20">
+        <inputEntry id="ient_ta_std_fr_20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_fr_20">
+          <text>2.23</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_fr_50">
+        <inputEntry id="ient_ta_std_fr_50_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_50_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_fr_50">
+          <text>2.79</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_fr_100">
+        <inputEntry id="ient_ta_std_fr_100_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_100_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_fr_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_fr_100">
+          <text>4.73</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_fr_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_eu_lt20">
+        <inputEntry id="ient_ta_std_eu_lt20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_lt20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_eu_lt20">
+          <text>2.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_eu_20">
+        <inputEntry id="ient_ta_std_eu_20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_eu_20">
+          <text>3.80</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_eu_50">
+        <inputEntry id="ient_ta_std_eu_50_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_50_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_eu_50">
+          <text>5.65</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_eu_100">
+        <inputEntry id="ient_ta_std_eu_100_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_100_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_eu_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_eu_100">
+          <text>8.85</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_eu_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_in_lt20">
+        <inputEntry id="ient_ta_std_in_lt20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_lt20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_in_lt20">
+          <text>4.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_in_20">
+        <inputEntry id="ient_ta_std_in_20_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_in_20">
+          <text>6.00</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_in_50">
+        <inputEntry id="ient_ta_std_in_50_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_50_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_in_50">
+          <text>8.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_in_100">
+        <inputEntry id="ient_ta_std_in_100_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_100_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_std_in_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_std_in_100">
+          <text>13.90</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_std_in_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_fr_lt20">
+        <inputEntry id="ient_ta_pri_fr_lt20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_lt20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_fr_lt20">
+          <text>1.84</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_fr_20">
+        <inputEntry id="ient_ta_pri_fr_20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_fr_20">
+          <text>2.53</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_fr_50">
+        <inputEntry id="ient_ta_pri_fr_50_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_50_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_fr_50">
+          <text>3.68</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_fr_100">
+        <inputEntry id="ient_ta_pri_fr_100_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_100_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_fr_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_fr_100">
+          <text>5.64</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_fr_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_eu_lt20">
+        <inputEntry id="ient_ta_pri_eu_lt20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_lt20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_eu_lt20">
+          <text>3.57</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_eu_20">
+        <inputEntry id="ient_ta_pri_eu_20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_eu_20">
+          <text>4.49</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_eu_50">
+        <inputEntry id="ient_ta_pri_eu_50_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_50_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_eu_50">
+          <text>6.67</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_eu_100">
+        <inputEntry id="ient_ta_pri_eu_100_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_100_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_eu_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_eu_100">
+          <text>10.24</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_eu_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_in_lt20">
+        <inputEntry id="ient_ta_pri_in_lt20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_lt20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_in_lt20">
+          <text>5.18</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_in_20">
+        <inputEntry id="ient_ta_pri_in_20_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_in_20">
+          <text>7.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_in_50">
+        <inputEntry id="ient_ta_pri_in_50_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_50_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_in_50">
+          <text>10.47</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_in_100">
+        <inputEntry id="ient_ta_pri_in_100_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_100_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_pri_in_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_pri_in_100">
+          <text>16.33</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_pri_in_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_rar_fr_lt20">
+        <inputEntry id="ient_ta_rar_fr_lt20_a">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_lt20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_rar_fr_lt20">
+          <text>7.10</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_rar_fr_20">
+        <inputEntry id="ient_ta_rar_fr_20_a">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_rar_fr_20">
+          <text>7.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_rar_fr_50">
+        <inputEntry id="ient_ta_rar_fr_50_a">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_50_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_rar_fr_50">
+          <text>8.80</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_rar_fr_100">
+        <inputEntry id="ient_ta_rar_fr_100_a">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_100_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_rar_fr_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_rar_fr_100">
+          <text>10.45</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_rar_fr_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_lre_fr">
+        <inputEntry id="ient_ta_lre_fr_a">
+          <text>"LRE"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_lre_fr_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_lre_fr_c">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ta_lre_fr">
+          <text>4.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_lre_fr_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_lre_fr_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_lre_eu_in">
+        <inputEntry id="ient_ta_lre_eu_in_a">
+          <text>"LRE"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_lre_eu_in_b">
+          <text>"Europe","International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_lre_eu_in_c">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ta_lre_eu_in">
+          <text>4.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_lre_eu_in_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_lre_eu_in_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_eco_fr_lt20">
+        <inputEntry id="ient_ta_eco_fr_lt20_a">
+          <text>"Ecopli J+4"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_lt20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_eco_fr_lt20">
+          <text>1.12</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_eco_fr_20">
+        <inputEntry id="ient_ta_eco_fr_20_a">
+          <text>"Ecopli J+4"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_eco_fr_20">
+          <text>1.65</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_eco_fr_50">
+        <inputEntry id="ient_ta_eco_fr_50_a">
+          <text>"Ecopli J+4"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_50_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_eco_fr_50">
+          <text>2.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_eco_fr_100">
+        <inputEntry id="ient_ta_eco_fr_100_a">
+          <text>"Ecopli J+4"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_100_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_eco_fr_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_eco_fr_100">
+          <text>3.90</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_eco_fr_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_fr_lt20">
+        <inputEntry id="ient_ta_ls_fr_lt20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_lt20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_fr_lt20">
+          <text>1.89</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_fr_20">
+        <inputEntry id="ient_ta_ls_fr_20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_20_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_fr_20">
+          <text>2.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_fr_50">
+        <inputEntry id="ient_ta_ls_fr_50_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_50_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_fr_50">
+          <text>3.28</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_fr_100">
+        <inputEntry id="ient_ta_ls_fr_100_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_100_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_fr_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_fr_100">
+          <text>5.22</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_fr_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_eu_lt20">
+        <inputEntry id="ient_ta_ls_eu_lt20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_lt20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_eu_lt20">
+          <text>3.30</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_eu_20">
+        <inputEntry id="ient_ta_ls_eu_20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_eu_20">
+          <text>4.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_eu_50">
+        <inputEntry id="ient_ta_ls_eu_50_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_50_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_eu_50">
+          <text>6.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_eu_100">
+        <inputEntry id="ient_ta_ls_eu_100_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_100_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_eu_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_eu_100">
+          <text>9.55</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_eu_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_in_lt20">
+        <inputEntry id="ient_ta_ls_in_lt20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_lt20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_in_lt20">
+          <text>4.85</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_in_20">
+        <inputEntry id="ient_ta_ls_in_20_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_in_20">
+          <text>6.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_in_50">
+        <inputEntry id="ient_ta_ls_in_50_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_50_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_in_50">
+          <text>9.45</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_ls_in_100">
+        <inputEntry id="ient_ta_ls_in_100_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_100_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ls_in_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ls_in_100">
+          <text>14.90</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ls_in_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_eu_lt20">
+        <inputEntry id="ient_ta_r2_eu_lt20_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_lt20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_eu_lt20">
+          <text>8.55</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_eu_20">
+        <inputEntry id="ient_ta_r2_eu_20_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_20_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_eu_20">
+          <text>10.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_eu_50">
+        <inputEntry id="ient_ta_r2_eu_50_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_50_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_eu_50">
+          <text>13.85</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_eu_100">
+        <inputEntry id="ient_ta_r2_eu_100_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_100_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_eu_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_eu_100">
+          <text>20.45</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_eu_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_in_lt20">
+        <inputEntry id="ient_ta_r2_in_lt20_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_lt20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_lt20_c">
+          <text>"&lt;20g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_in_lt20">
+          <text>10.00</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_lt20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_lt20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_in_20">
+        <inputEntry id="ient_ta_r2_in_20_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_20_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_20_c">
+          <text>"20-50g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_in_20">
+          <text>11.50</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_20_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_20_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_in_50">
+        <inputEntry id="ient_ta_r2_in_50_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_50_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_50_c">
+          <text>"50-100g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_in_50">
+          <text>14.60</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_50_ws">
+          <text>0.25</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_50_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_r2_in_100">
+        <inputEntry id="ient_ta_r2_in_100_a">
+          <text>"Recommandé R2"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_100_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_r2_in_100_c">
+          <text>"100-250g"</text>
+        </inputEntry>
+        <outputEntry id="oent_ta_r2_in_100">
+          <text>19.80</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_100_ws">
+          <text>0.75</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_r2_in_100_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_fr_250p">
+        <inputEntry id="rule_ta_std_fr_250p_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_fr_250p_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_fr_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_std_fr_250p_cost">
+          <text>8.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_fr_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_fr_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_eu_250p">
+        <inputEntry id="rule_ta_std_eu_250p_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_eu_250p_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_eu_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_std_eu_250p_cost">
+          <text>18.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_eu_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_eu_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_std_in_250p">
+        <inputEntry id="rule_ta_std_in_250p_a">
+          <text>"Standard J+3"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_in_250p_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_std_in_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_std_in_250p_cost">
+          <text>27.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_in_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_std_in_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_fr_250p">
+        <inputEntry id="rule_ta_pri_fr_250p_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_fr_250p_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_fr_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_pri_fr_250p_cost">
+          <text>10.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_fr_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_fr_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_eu_250p">
+        <inputEntry id="rule_ta_pri_eu_250p_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_eu_250p_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_eu_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_pri_eu_250p_cost">
+          <text>21.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_eu_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_eu_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_pri_in_250p">
+        <inputEntry id="rule_ta_pri_in_250p_a">
+          <text>"Prioritaire J+1"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_in_250p_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_pri_in_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_pri_in_250p_cost">
+          <text>30.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_in_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_pri_in_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_suv_fr_250p">
+        <inputEntry id="rule_ta_suv_fr_250p_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_fr_250p_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_fr_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_suv_fr_250p_cost">
+          <text>9.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_fr_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_fr_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_suv_eu_250p">
+        <inputEntry id="rule_ta_suv_eu_250p_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_eu_250p_b">
+          <text>"Europe"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_eu_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_suv_eu_250p_cost">
+          <text>16.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_eu_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_eu_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_suv_in_250p">
+        <inputEntry id="rule_ta_suv_in_250p_a">
+          <text>"Lettre Suivie"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_in_250p_b">
+          <text>"International"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_suv_in_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_suv_in_250p_cost">
+          <text>25.0</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_in_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_suv_in_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_rar_fr_250p">
+        <inputEntry id="rule_ta_rar_fr_250p_a">
+          <text>"Recommandé AR"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_rar_fr_250p_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_rar_fr_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_rar_fr_250p_cost">
+          <text>13.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_rar_fr_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_rar_fr_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_eco_fr_250p">
+        <inputEntry id="rule_ta_eco_fr_250p_a">
+          <text>"Ecopli J+4"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_eco_fr_250p_b">
+          <text>"France"</text>
+        </inputEntry>
+        <inputEntry id="rule_ta_eco_fr_250p_c">
+          <text>"250g+"</text>
+        </inputEntry>
+        <outputEntry id="rule_ta_eco_fr_250p_cost">
+          <text>8.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_eco_fr_250p_ws">
+          <text>1.5</text>
+        </outputEntry>
+        <outputEntry id="rule_ta_eco_fr_250p_el">
+          <text>true</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_no_eligible">
+        <inputEntry id="ient_ta_ne_a">
+          <text>"NO_ELIGIBLE_MODE"</text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ne_b">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ne_c">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ne">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ne_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ne_el">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+      <rule id="rule_ta_catchall">
+        <inputEntry id="ient_ta_ca_a">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ca_b">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="ient_ta_ca_c">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="oent_ta_ca">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ca_ws">
+          <text>0.0</text>
+        </outputEntry>
+        <outputEntry id="oent_ta_ca_el">
+          <text>false</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <knowledgeSource id="ks_requiresPrinting" name="requiresPrinting : si false → D6 ignoré (LRE)">
+    <authorityRequirement id="ar_ks_rp_d9">
+      <requiredDecision href="#ServiceProfile" />
+    </authorityRequirement>
+  </knowledgeSource>
+  <knowledgeSource id="ks_postageDiscountable" name="postageDiscountable : si false → remise port = 0 (LRE, Recommandé AR)">
+    <authorityRequirement id="ar_ks_pd_d9">
+      <requiredDecision href="#ServiceProfile" />
+    </authorityRequirement>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_PricingDecisions" name="Pricing Decisions DRD">
+      <dmndi:DMNShape id="s_in_pageCount" dmnElementRef="in_pageCount">
+        <dc:Bounds height="45" width="120" x="160" y="197" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_duplexPrinting" dmnElementRef="in_duplexPrinting">
+        <dc:Bounds height="45" width="120" x="160" y="327" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_paperFormat" dmnElementRef="in_paperFormat">
+        <dc:Bounds height="45" width="120" x="160" y="497" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_color" dmnElementRef="in_color">
+        <dc:Bounds height="45" width="120" x="160" y="587" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_destination" dmnElementRef="in_destination">
+        <dc:Bounds height="45" width="120" x="935" y="117" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_clientSegment" dmnElementRef="in_clientSegment">
+        <dc:Bounds height="45" width="120" x="1340" y="242" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_clientMonthlyVolume" dmnElementRef="in_clientMonthlyVolume">
+        <dc:Bounds height="45" width="140" x="1490" y="242" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_in_serviceType" dmnElementRef="in_serviceType">
+        <dc:Bounds height="45" width="140" x="760" y="117" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_DWR" dmnElementRef="DocumentWeightRange">
+        <dc:Bounds height="60" width="200" x="460" y="270" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_ShippingModeSelector" dmnElementRef="ShippingModeSelector">
+        <dc:Bounds height="70" width="200" x="770" y="265" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_D9" dmnElementRef="ServiceProfile">
+        <dc:Bounds height="60" width="180" x="1140" y="390" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_D6" dmnElementRef="PrintingCost">
+        <dc:Bounds height="80" width="180" x="600" y="560" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_D7" dmnElementRef="VolumeDiscountRate">
+        <dc:Bounds height="80" width="180" x="1380" y="547" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_D8" dmnElementRef="PostageTariff">
+        <dc:Bounds height="80" width="180" x="995" y="590" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_pf_dwr" dmnElementRef="ir_dwr_pf">
+        <di:waypoint x="220" y="497" />
+        <di:waypoint x="560" y="350" />
+        <di:waypoint x="560" y="330" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_pc_dwr" dmnElementRef="ir_dwr_pc">
+        <di:waypoint x="220" y="242" />
+        <di:waypoint x="560" y="250" />
+        <di:waypoint x="560" y="270" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_dp_dwr" dmnElementRef="ir_dwr_dp">
+        <di:waypoint x="280" y="350" />
+        <di:waypoint x="440" y="300" />
+        <di:waypoint x="460" y="300" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_st_sms" dmnElementRef="ir_sms_st">
+        <di:waypoint x="830" y="162" />
+        <di:waypoint x="837" y="245" />
+        <di:waypoint x="837" y="265" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_de_sms" dmnElementRef="ir_sms_de">
+        <di:waypoint x="995" y="162" />
+        <di:waypoint x="903" y="245" />
+        <di:waypoint x="903" y="265" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_sms_d8" dmnElementRef="ir_d8_sm">
+        <di:waypoint x="920" y="335" />
+        <di:waypoint x="1090" y="540" />
+        <di:waypoint x="1090" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_sms_d9" dmnElementRef="ir_d9_sm">
+        <di:waypoint x="870" y="335" />
+        <di:waypoint x="1230" y="370" />
+        <di:waypoint x="1230" y="390" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_mph_d8" dmnElementRef="ir_d8_mph">
+        <di:waypoint x="560" y="330" />
+        <di:waypoint x="1055" y="570" />
+        <di:waypoint x="1055" y="590" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_pc_d6" dmnElementRef="ir_d6_pc">
+        <di:waypoint x="220" y="242" />
+        <di:waypoint x="636" y="540" />
+        <di:waypoint x="636" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_dp_d6" dmnElementRef="ir_d6_dp">
+        <di:waypoint x="220" y="372" />
+        <di:waypoint x="708" y="540" />
+        <di:waypoint x="708" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_pf_d6" dmnElementRef="ir_d6_pf">
+        <di:waypoint x="220" y="542" />
+        <di:waypoint x="672" y="540" />
+        <di:waypoint x="672" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_co_d6" dmnElementRef="ir_d6_co">
+        <di:waypoint x="280" y="610" />
+        <di:waypoint x="580" y="600" />
+        <di:waypoint x="600" y="600" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_cs_d7" dmnElementRef="ir_d7_cs">
+        <di:waypoint x="1400" y="287" />
+        <di:waypoint x="1440" y="527" />
+        <di:waypoint x="1440" y="547" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_mv_d7" dmnElementRef="ir_d7_mv">
+        <di:waypoint x="1560" y="287" />
+        <di:waypoint x="1500" y="527" />
+        <di:waypoint x="1500" y="547" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_de_d8" dmnElementRef="ir_d8_de">
+        <di:waypoint x="995" y="162" />
+        <di:waypoint x="1115" y="570" />
+        <di:waypoint x="1115" y="590" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_d9_ks_rp" dmnElementRef="ar_ks_rp_d9">
+        <di:waypoint x="1190" y="420" />
+        <di:waypoint x="940" y="490" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_sp_d6" dmnElementRef="ir_d6_sp">
+        <di:waypoint x="1230" y="450" />
+        <di:waypoint x="744" y="540" />
+        <di:waypoint x="744" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_d9_ks_pd" dmnElementRef="ar_ks_pd_d9">
+        <di:waypoint x="1370" y="420" />
+        <di:waypoint x="1520" y="490" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

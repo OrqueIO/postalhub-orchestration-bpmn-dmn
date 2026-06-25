@@ -1,0 +1,963 @@
+{
+	"info": {
+		"_postman_id": "postalhub-pricing-api-collection",
+		"name": "postalhub Pricing API",
+		"description": "PostalHub BPMN/DMN Orchestration API - Event-Driven Microservices",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Postal Sending Orchestration",
+			"item": [
+				{
+					"name": "Start Postal Sending - Happy Path",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('shipmentId', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId', response.processInstanceId);",
+									"    pm.test('Postal sending started successfully', function() {",
+									"        pm.expect(response.status).to.eql('STARTED');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientId\": \"CLIENT-001\",\n  \"documentPath\": \"/docs/lettre.pdf\",\n  \n  \"pageCount\": 10,\n  \"duplexPrinting\": true,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \n  \"clientMonthlyVolume\": 1000,\n  \"clientSegment\": \"PME\"\n}"
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/start",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"start"
+							]
+						},
+						"description": "Start a new postal sending with pricing calculation"
+					},
+					"response": [
+						{
+							"name": "Successful Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"clientId\": \"CLIENT-001\",\n  \"documentPath\": \"/docs/lettre.pdf\",\n  \n  \"pageCount\": 10,\n  \"duplexPrinting\": true,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \n  \"clientMonthlyVolume\": 1000,\n  \"clientSegment\": \"PME\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{orchestrator_base_url}}/api/postal-sendings/start",
+									"host": [
+										"{{orchestrator_base_url}}"
+									],
+									"path": [
+										"api",
+										"postal-sendings",
+										"start"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"shipmentId\": \"SHIP-A1B2C3D4\",\n  \"processInstanceId\": \"12345678-90ab-cdef-1234-567890abcdef\",\n  \"status\": \"STARTED\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Start Postal Sending - Production Failed (Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response && response.shipmentId && response.processInstanceId) {",
+									"    pm.collectionVariables.set('shipmentId_prod_fail', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId_prod_fail', response.processInstanceId);",
+									"    pm.collectionVariables.set('shipmentId', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId', response.processInstanceId);",
+									"    pm.test('Postal sending started (Production Failure Test)', function() {",
+									"        pm.expect(response.status).to.eql('STARTED');",
+									"    });",
+									"} else {",
+									"    pm.test('ERROR: Postal sending response missing IDs', function() {",
+									"        pm.expect(response.shipmentId).to.exist;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientId\": \"CLIENT-TEST-PROD\",\n  \"documentPath\": \"/docs/corrupted.pdf\",\n  \"pageCount\": 10,\n  \"duplexPrinting\": true,\n  \"paperWeight\": \"80g\",\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 500,\n  \"executionMode\": \"PRODUCTION_FAILED\"\n}"
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/start",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"start"
+							]
+						},
+						"description": "Test scenario: Production fails (no compensation needed)"
+					},
+					"response": []
+				},
+				{
+					"name": "Start Postal Sending - Billing Failed (Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response && response.shipmentId && response.processInstanceId) {",
+									"    pm.collectionVariables.set('shipmentId_bill_fail', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId_bill_fail', response.processInstanceId);",
+									"    pm.collectionVariables.set('shipmentId', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId', response.processInstanceId);",
+									"    pm.test('Postal sending started (Billing Failure Test)', function() {",
+									"        pm.expect(response.status).to.eql('STARTED');",
+									"    });",
+									"} else {",
+									"    pm.test('ERROR: Postal sending response missing IDs', function() {",
+									"        pm.expect(response.shipmentId).to.exist;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientId\": \"CLIENT-TEST-BILL\",\n  \"documentPath\": \"/docs/test.pdf\",\n  \"pageCount\": 15,\n  \"duplexPrinting\": true,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 600,\n  \"executionMode\": \"BILLING_FAILED\"\n}"
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/start",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"start"
+							]
+						},
+						"description": "Test scenario: Billing fails - invoice creation failed"
+					},
+					"response": []
+				},
+				{
+					"name": "Start Postal Sending - Shipping Failed (Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response && response.shipmentId && response.processInstanceId) {",
+									"    pm.collectionVariables.set('shipmentId_ship_fail', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId_ship_fail', response.processInstanceId);",
+									"    pm.collectionVariables.set('shipmentId', response.shipmentId);",
+									"    pm.collectionVariables.set('processInstanceId', response.processInstanceId);",
+									"    pm.test('Postal sending started (Shipping Failure Test)', function() {",
+									"        pm.expect(response.status).to.eql('STARTED');",
+									"    });",
+									"} else {",
+									"    pm.test('ERROR: Postal sending response missing IDs', function() {",
+									"        pm.expect(response.shipmentId).to.exist;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientId\": \"CLIENT-TEST-SHIP\",\n  \"documentPath\": \"/docs/test.pdf\",\n  \"pageCount\": 20,\n  \"duplexPrinting\": false,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 800,\n  \"executionMode\": \"SHIPPING_FAILED\"\n}"
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/start",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"start"
+							]
+						},
+						"description": "Test scenario: Shipping fails (after billing succeeded)"
+					},
+					"response": []
+				},
+				{
+					"name": "Confirm Postal Sending",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.test('Postal sending confirmed successfully', function() {",
+									"        pm.expect(response.status).to.eql('CONFIRMED');",
+									"    });",
+									"} else {",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"processInstanceId\": \"{{processInstanceId}}\",\n  \"confirmedBy\": \"client@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/confirm",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"confirm"
+							]
+						},
+						"description": "Confirm postal sending after client validation. Variables auto-populated from Start Postal Sending request."
+					},
+					"response": [
+						{
+							"name": "Successful Confirmation",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"shipmentId\": \"SHIP-A1B2C3D4\",\n  \"processInstanceId\": \"12345678-90ab-cdef-1234-567890abcdef\",\n  \"confirmedBy\": \"client@example.com\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{orchestrator_base_url}}/api/postal-sendings/confirm",
+									"host": [
+										"{{orchestrator_base_url}}"
+									],
+									"path": [
+										"api",
+										"postal-sendings",
+										"confirm"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"shipmentId\": \"SHIP-A1B2C3D4\",\n  \"processInstanceId\": \"12345678-90ab-cdef-1234-567890abcdef\",\n  \"status\": \"CONFIRMED\",\n  \"message\": \"Confirmation sent successfully\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Postal sending orchestration",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Incident Demo",
+			"description": "Incident simulation and monitoring endpoints for demo purposes. Allows triggering incidents and querying current incidents.",
+			"item": [
+				{
+					"name": "Create Demo Incident (Request Pricing Failure)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('demoProcessInstanceId', response.processInstanceId);",
+									"    pm.test('Demo incident process started', function() {",
+									"        pm.expect(response.status).to.eql('PROCESS_STARTED');",
+									"        pm.expect(response.processInstanceId).to.exist;",
+									"    });",
+									"    console.log('✅ Process started: ' + response.processInstanceId);",
+									"    console.log('⏳ Wait ~10 seconds for incident to be created automatically');",
+									"} else {",
+									"    pm.test('Failed to start demo incident process', function() {",
+									"        pm.expect(pm.response.code).to.equal(200);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/postal-sendings/demo-incident?shipmentId=DEMO-{{$randomInt}}",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"api",
+								"postal-sendings",
+								"demo-incident"
+							],
+							"query": [
+								{
+									"key": "shipmentId",
+									"value": "DEMO-{{$randomInt}}"
+								}
+							]
+						},
+						"description": "Starts the MAIN postal-mail-orchestration workflow with executionMode=INCIDENT_DEMO. The 'Request Pricing' task (ServiceTask) throws an exception for incident simulation, while 'Calculate Pricing' is now a BusinessRuleTask using the PricingDecision DMN (in PricingDecisions.dmn). The incident appears on the REAL business process diagram showing the complete flow. The incident occurs at 'Request Pricing' task after 1 retry (~10 seconds). Perfect for impressive client demos!"
+					},
+					"response": [
+						{
+							"name": "Process Started",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{orchestrator_base_url}}/api/postal-sendings/demo-incident?shipmentId=DEMO-12345",
+									"host": [
+										"{{orchestrator_base_url}}"
+									],
+									"path": [
+										"api",
+										"postal-sendings",
+										"demo-incident"
+									],
+									"query": [
+										{
+											"key": "shipmentId",
+											"value": "DEMO-12345"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"processInstanceId\": \"abc-def-123\",\n  \"shipmentId\": \"DEMO-12345\",\n  \"status\": \"PROCESS_STARTED\",\n  \"message\": \"Workflow principal lancé en mode incident - l'incident apparaîtra sur 'Request Pricing' (~10 secondes)\",\n  \"processDefinition\": \"postal-mail-orchestration\",\n  \"executionMode\": \"INCIDENT_DEMO\",\n  \"incidentTask\": \"Request Pricing\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get All Incidents (OrqueIO API)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.test('Incidents query successful', function() {",
+									"        pm.expect(response).to.be.an('array');",
+									"    });",
+									"    if (response.length > 0) {",
+									"        pm.collectionVariables.set('incidentCount', response.length);",
+									"        console.log('Found ' + response.length + ' incident(s)');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{orchestrator_base_url}}/engine-rest/incident",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"engine-rest",
+								"incident"
+							]
+						},
+						"description": "Query all current incidents using OrqueIO REST API. Returns detailed incident information including type, message, activity, and process instance."
+					},
+					"response": [
+						{
+							"name": "Incidents Found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{orchestrator_base_url}}/engine-rest/incident",
+									"host": [
+										"{{orchestrator_base_url}}"
+									],
+									"path": [
+										"engine-rest",
+										"incident"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": \"incident-001\",\n    \"processDefinitionId\": \"postal-mail-orchestration:1:abc123\",\n    \"processInstanceId\": \"abc123def456\",\n    \"executionId\": \"exec-001\",\n    \"incidentTimestamp\": \"2026-04-13T10:30:00.000+0100\",\n    \"incidentType\": \"failedJob\",\n    \"activityId\": \"Activity_FetchDocument\",\n    \"failedActivityId\": \"Activity_FetchDocument\",\n    \"causeIncidentId\": null,\n    \"rootCauseIncidentId\": \"incident-001\",\n    \"configuration\": \"job-001\",\n    \"incidentMessage\": \"DEMO: Simulated pricing request failure for incident demonstration\",\n    \"tenantId\": null,\n    \"jobDefinitionId\": \"jobdef-001\"\n  }\n]"
+						}
+					]
+				},
+				{
+					"name": "Get Process Instances (OrqueIO API)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.test('History query successful', function() {",
+									"        pm.expect(response).to.be.an('array');",
+									"    });",
+									"    console.log('Found ' + response.length + ' process instance(s)');",
+									"    if (response.length > 0) {",
+									"        console.log('First instance state: ' + response[0].state);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{orchestrator_base_url}}/engine-rest/history/process-instance?processDefinitionKey={{process_definition_key}}",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"engine-rest",
+								"history",
+								"process-instance"
+							],
+							"query": [
+								{
+									"key": "processDefinitionKey",
+									"value": "{{process_definition_key}}",
+									"description": "Process definition key (e.g., postal-mail-orchestration)"
+								},
+								{
+									"key": "finished",
+									"value": "true",
+									"description": "true = finished processes only | false = running processes only",
+									"disabled": true
+								},
+								{
+									"key": "unfinished",
+									"value": "true",
+									"description": "Alternative to finished=false (running processes only)",
+									"disabled": true
+								},
+								{
+									"key": "state",
+									"value": "COMPLETED",
+									"description": "Filter by state: COMPLETED | TERMINATED | INTERNALLY_TERMINATED | EXTERNALLY_TERMINATED",
+									"disabled": true
+								},
+								{
+									"key": "processInstanceId",
+									"value": "{{processInstanceId}}",
+									"description": "Filter by specific process instance ID",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get process instances using OrqueIO History API. By default returns ALL instances (running + finished). Configurable via variable process_definition_key (default: postal-mail-orchestration). Optional filters (disabled by default): finished, unfinished, state, processInstanceId."
+					},
+					"response": [
+						{
+							"name": "Process Instances Example",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{orchestrator_base_url}}/engine-rest/history/process-instance?processDefinitionKey={{process_definition_key}}",
+									"host": [
+										"{{orchestrator_base_url}}"
+									],
+									"path": [
+										"engine-rest",
+										"history",
+										"process-instance"
+									],
+									"query": [
+										{
+											"key": "processDefinitionKey",
+											"value": "{{process_definition_key}}"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": \"abc123def456\",\n    \"businessKey\": \"SHIP-ABC12345\",\n    \"processDefinitionId\": \"postal-mail-orchestration:1:def456\",\n    \"processDefinitionKey\": \"postal-mail-orchestration\",\n    \"processDefinitionName\": \"Postal Mail Orchestration\",\n    \"processDefinitionVersion\": 1,\n    \"startTime\": \"2026-04-13T10:00:00.000+0100\",\n    \"endTime\": \"2026-04-13T10:05:30.000+0100\",\n    \"durationInMillis\": 330000,\n    \"startUserId\": null,\n    \"startActivityId\": \"Event_022cog6\",\n    \"deleteReason\": null,\n    \"rootProcessInstanceId\": \"abc123def456\",\n    \"superProcessInstanceId\": null,\n    \"superCaseInstanceId\": null,\n    \"caseInstanceId\": null,\n    \"tenantId\": null,\n    \"state\": \"COMPLETED\"\n  }\n]"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "DMN Pricing Direct",
+			"description": "Test direct de la chaîne DMN via POST /api/price — sans passer par le workflow BPMN.",
+			"item": [
+				{
+					"name": "Cas 1 — PME Standard France (attendu: 1.54 €)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 2,\n  \"duplexPrinting\": false,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Standard\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 200,\n  \"clientSegment\": \"PME\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "PME, 2p N&B A4 80g, simplex, Standard J+3, France, 200/mois.\nD0→D4: 2 feuilles, 15g → <20g\nD5: OK\nD6: 0.05€ | D7: ri=2%, ra=0% | D8: 1.20€ | D9: STANDARD_POIDS\nnetPrice = 0.05×0.98 + 1.20×1.00 = 1.25€"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 200', () => pm.response.to.have.status(200));",
+								"const r = pm.response.json();",
+								"pm.test('netPrice = 1.54', () => pm.expect(r.netPrice).to.eql(1.54));",
+								"pm.test('currency = EUR', () => pm.expect(r.currency).to.eql('EUR'));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas 2 — GrandCompte Rapide Europe 25p Couleur A3 (attendu: 11.99 €)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 25,\n  \"duplexPrinting\": true,\n  \"color\": \"Couleur\",\n  \"paperFormat\": \"A3(120g)\",\n  \"serviceType\": \"Rapide\",\n  \"destination\": \"Europe\",\n  \"clientMonthlyVolume\": 10000,\n  \"clientSegment\": \"GrandCompte\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "GrandCompte, 25p Couleur A3 120g, duplex, Prioritaire J+1, Europe, 10000/mois.\nD0: ceiling(25/2)=13 feuilles | D3: 13×15+18=213g → 100-250g\nD6: 0.61€ | D7: ri=13%, ra=1% | D8: 8.90€ | D9: STANDARD_POIDS\nnetPrice = 0.61×0.87 + 8.90×0.99 = 9.34€"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 200', () => pm.response.to.have.status(200));",
+								"const r = pm.response.json();",
+								"pm.test('netPrice = 11.99', () => pm.expect(r.netPrice).to.eql(11.99));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas 3 — LRE France forfait électronique (attendu: 4.50 €)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"serviceType\": \"Electronique\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 100,\n  \"clientSegment\": \"PME\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "PME, 5p N&B A4 80g, simplex, LRE, France, 100/mois.\nD9: FORFAIT_LRE → printingCostGross=0.0, port=2.90€, remises=0\nnetPrice = 0.0 + 2.90 = 2.90€"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 200', () => pm.response.to.have.status(200));",
+								"const r = pm.response.json();",
+								"pm.test('netPrice = 4.50 (forfait LRE)', () => pm.expect(r.netPrice).to.eql(4.50));",
+								"pm.test('printingCost = 0.00', () => pm.expect(r.printingCost).to.eql(0.00));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas 4 — Recommandé AR France (attendu: 7.25 €, port non remisé)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 2,\n  \"duplexPrinting\": false,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Certifié\",\n  \"destination\": \"France\",\n  \"clientMonthlyVolume\": 200,\n  \"clientSegment\": \"PME\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "PME, 2p N&B A4 80g, simplex, Recommandé AR, France, 200/mois.\nD9: CERTIFIE_POIDS → port non remisé (ra=0)\nnetPrice = 0.05×0.98 + 5.20×1.00 = 5.25€"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 200', () => pm.response.to.have.status(200));",
+								"const r = pm.response.json();",
+								"pm.test('netPrice = 7.25 (port non remisé)', () => pm.expect(r.netPrice).to.eql(7.25));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas KO — Certifié hors France (attendu: 422 NO_ELIGIBLE_MODE)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 2,\n  \"duplexPrinting\": false,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Certifié\",\n  \"destination\": \"Europe\",\n  \"clientMonthlyVolume\": 200,\n  \"clientSegment\": \"PME\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "Recommandé AR est France uniquement — D5 renvoie REGISTERED_AR_DOMESTIC_ONLY → 422"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 422', () => pm.response.to.have.status(422));",
+								"const r = pm.response.json();",
+								"pm.test('code = NO_ELIGIBLE_MODE', () => pm.expect(r.code).to.eql('NO_ELIGIBLE_MODE'));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas KO — Economique International (Ecopli uniquement France)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 3,\n  \"duplexPrinting\": false,\n  \"color\": \"N&B\",\n  \"paperFormat\": \"A4(80g)\",\n  \"serviceType\": \"Economique\",\n  \"destination\": \"International\",\n  \"clientMonthlyVolume\": 500,\n  \"clientSegment\": \"PME\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "Economique International — SMS sélectionne automatiquement Standard J+3 (Ecopli uniquement France)"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 200 - fallback vers Standard', () => pm.response.to.have.status(200));",
+								"const r = pm.response.json();",
+								"pm.test('Prix calculé avec Standard J+3', () => pm.expect(r.netPrice).to.be.greaterThan(0));"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				},
+				{
+					"name": "Cas KO — Validation : champs manquants (attendu: 400)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pageCount\": 2,\n  \"color\": \"N&B\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{orchestrator_base_url}}/api/price",
+							"host": ["{{orchestrator_base_url}}"],
+							"path": ["api", "price"]
+						},
+						"description": "Corps incomplet — paperFormat, serviceType, destination, clientMonthlyVolume manquants → 400"
+					},
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test('Status 400', () => pm.response.to.have.status(400));",
+								"const r = pm.response.json();",
+								"pm.test('errors présents', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Checks",
+			"item": [
+				{
+					"name": "Orchestrator Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{orchestrator_base_url}}/actuator/health",
+							"host": [
+								"{{orchestrator_base_url}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						},
+						"description": "Orchestrator service health status"
+					},
+					"response": []
+				}
+			],
+			"description": "Service health checks"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "orchestrator_base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "shipmentId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "processInstanceId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shipmentId_prod_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "processInstanceId_prod_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shipmentId_ship_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "processInstanceId_ship_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shipmentId_bill_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "processInstanceId_bill_fail",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "incidentTriggered",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "incidentCount",
+			"value": "0",
+			"type": "string"
+		},
+		{
+			"key": "demoProcessInstanceId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "process_definition_key",
+			"value": "postal-mail-orchestration",
+			"type": "string"
+		}
+	]
+}

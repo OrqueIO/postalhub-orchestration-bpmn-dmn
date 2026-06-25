@@ -1,0 +1,59 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
+.vscode/
+
+# Mac
+.DS_Store
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Spring Boot
+spring-boot-devtools.properties
+
+# Docker volumes
+postgres-data/
+pgadmin-data/
+
+# Claude Code
+.claude/
+
+# Documentation files (keep only README.md)
+*.md
+!README.md
+
+# Secrets and sensitive configuration
+.env
+*.jks
+application-local.yml
+**/application-local.yml

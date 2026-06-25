@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_postal_mail" targetNamespace="http://bpmn.io/schema/bpmn" exporter="OrqueIO Modeler" exporterVersion="1.0.0" modeler:executionPlatform="OrqueIO Platform" modeler:executionPlatformVersion="1.0.7">
+  <bpmn:error id="Error_ValidationKO" name="VALIDATION_KO" errorCode="VALIDATION_KO" />
+  <bpmn:error id="Error_CallKO" name="CALL_KO" errorCode="CALL_KO" />
+  <bpmn:error id="Error_PricingError" name="PRICING_ERROR" errorCode="PRICING_ERROR" />
+  <bpmn:error id="Error_PricingEligibilityError" name="PRICING_ELIGIBILITY_ERROR" errorCode="PRICING_ELIGIBILITY_ERROR" />
+  <bpmn:message id="Message_Confirmation" name="PostalMailConfirmation" />
+  <bpmn:process id="postal-mail-orchestration" name="Postal Mail Orchestration" isExecutable="true" camunda:historyTimeToLive="P180D">
+    <bpmn:boundaryEvent id="BoundaryError_Pricing" name="KO" attachedToRef="Task_CalculatePricing">
+      <bpmn:outgoing>Flow_PricingToAlert</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_PricingError" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="End_KO" name="End_Process_KO">
+      <bpmn:incoming>Flow_AlertToKO</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_PricingToAlert" sourceRef="BoundaryError_Pricing" targetRef="Activity_AlertSupervisor" />
+    <bpmn:intermediateCatchEvent id="Event_WaitConfirmation" name="Wait for Confirmation">
+      <bpmn:incoming>Flow_1ugvd14</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToProduction</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="Message_Confirmation" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:callActivity id="CallProduction" name="Produce Document" calledElement="callworker">
+      <bpmn:extensionElements>
+        <camunda:in variables="all" />
+        <camunda:in sourceExpression="${'postalhub.production.command'}" target="commandTopic" />
+        <camunda:in sourceExpression="${'EXECUTE'}" target="workerAction" />
+        <camunda:out variables="all" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToProduction</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToBilling</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="CallShipping" name="Ship Document" calledElement="callworker">
+      <bpmn:extensionElements>
+        <camunda:in variables="all" />
+        <camunda:in sourceExpression="${'postalhub.shipping.command'}" target="commandTopic" />
+        <camunda:in sourceExpression="${'EXECUTE'}" target="workerAction" />
+        <camunda:out variables="all" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToShipping</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToSuccess</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="CallBilling" name="Create Invoice" calledElement="callworker">
+      <bpmn:extensionElements>
+        <camunda:in variables="all" />
+        <camunda:in sourceExpression="${'postalhub.billing.command'}" target="commandTopic" />
+        <camunda:in sourceExpression="${'EXECUTE'}" target="workerAction" />
+        <camunda:out variables="all" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToBilling</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToShipping</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End_Success" name="Shipment Completed Successfully">
+      <bpmn:incoming>Flow_ToSuccess</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:businessRuleTask id="Task_CalculatePricing" name="Calculate Pricing" camunda:asyncBefore="true" camunda:delegateExpression="${pricingServiceDelegate}">
+      <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R1/PT5S</camunda:failedJobRetryTimeCycle>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_FetchToPricing</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gctwq7</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:intermediateCatchEvent id="Timer_Confirmation" name="48h">
+      <bpmn:incoming>Flow_0q0zxaz</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToConfirmationExpired</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0ayyuf7">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT48H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_ConfirmationExpired" name="Confirmation Expired">
+      <bpmn:incoming>Flow_ToConfirmationExpired</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="BoundaryError_Billing" name="KO" attachedToRef="CallBilling">
+      <bpmn:outgoing>Flow_BillingToAlert</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_CallKO" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BoundaryError_Shipping" name="KO" attachedToRef="CallShipping">
+      <bpmn:outgoing>Flow_ShippingToAlert</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_CallKO" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BoundaryError_Production" name="KO" attachedToRef="CallProduction">
+      <bpmn:outgoing>Flow_ProductionToAlert</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_CallKO" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_ToProduction" sourceRef="Event_WaitConfirmation" targetRef="CallProduction" />
+    <bpmn:sequenceFlow id="Flow_ToBilling" sourceRef="CallProduction" targetRef="CallBilling" />
+    <bpmn:sequenceFlow id="Flow_ToShipping" sourceRef="CallBilling" targetRef="CallShipping" />
+    <bpmn:sequenceFlow id="Flow_ToSuccess" sourceRef="CallShipping" targetRef="End_Success" />
+    <bpmn:sequenceFlow id="Flow_ProductionToAlert" sourceRef="BoundaryError_Production" targetRef="Activity_AlertSupervisor" />
+    <bpmn:sequenceFlow id="Flow_ToConfirmationExpired" sourceRef="Timer_Confirmation" targetRef="End_ConfirmationExpired" />
+    <bpmn:sequenceFlow id="Flow_BillingToAlert" sourceRef="BoundaryError_Billing" targetRef="Activity_AlertSupervisor" />
+    <bpmn:sequenceFlow id="Flow_ShippingToAlert" sourceRef="BoundaryError_Shipping" targetRef="Activity_AlertSupervisor" />
+    <bpmn:sequenceFlow id="Flow_AlertToKO" sourceRef="Activity_AlertSupervisor" targetRef="End_KO" />
+    <bpmn:sequenceFlow id="Flow_0q0zxaz" sourceRef="Gateway_0elym9n" targetRef="Timer_Confirmation" />
+    <bpmn:sequenceFlow id="Flow_1ugvd14" sourceRef="Gateway_0elym9n" targetRef="Event_WaitConfirmation" />
+    <bpmn:sequenceFlow id="Flow_0gctwq7" sourceRef="Task_CalculatePricing" targetRef="Gateway_0elym9n" />
+    <bpmn:eventBasedGateway id="Gateway_0elym9n">
+      <bpmn:incoming>Flow_0gctwq7</bpmn:incoming>
+      <bpmn:outgoing>Flow_0q0zxaz</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ugvd14</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:startEvent id="Event_022cog6" name="start">
+      <bpmn:outgoing>Flow_StartToFetch</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_StartToFetch" sourceRef="Event_022cog6" targetRef="Activity_FetchDocument" />
+    <bpmn:serviceTask id="Activity_FetchDocument" name="Fetch Document" camunda:asyncBefore="true" camunda:delegateExpression="${fetchDocumentDelegate}">
+      <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R1/PT5S</camunda:failedJobRetryTimeCycle>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_StartToFetch</bpmn:incoming>
+      <bpmn:outgoing>Flow_FetchToPricing</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_FetchToPricing" sourceRef="Activity_FetchDocument" targetRef="Task_CalculatePricing" />
+    <bpmn:serviceTask id="Activity_AlertSupervisor" name="Alert Supervisor" camunda:delegateExpression="${errorHandler}">
+      <bpmn:incoming>Flow_PricingToAlert</bpmn:incoming>
+      <bpmn:incoming>Flow_ProductionToAlert</bpmn:incoming>
+      <bpmn:incoming>Flow_BillingToAlert</bpmn:incoming>
+      <bpmn:incoming>Flow_ShippingToAlert</bpmn:incoming>
+      <bpmn:outgoing>Flow_AlertToKO</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_shipment">
+    <bpmndi:BPMNPlane id="BPMNPlane_shipment" bpmnElement="postal-mail-orchestration">
+      <bpmndi:BPMNShape id="End_KO_di" bpmnElement="End_KO">
+        <dc:Bounds x="1072" y="472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1047" y="508" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_WaitConfirmation_di" bpmnElement="Event_WaitConfirmation">
+        <dc:Bounds x="742" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="728" y="194.5" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallProduction_di" bpmnElement="CallProduction">
+        <dc:Bounds x="830" y="210" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallShipping_di" bpmnElement="CallShipping">
+        <dc:Bounds x="1170" y="210" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallBilling_di" bpmnElement="CallBilling">
+        <dc:Bounds x="1000" y="210" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Success_di" bpmnElement="End_Success">
+        <dc:Bounds x="1342" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1329" y="268" width="62" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1n8gmnk_di" bpmnElement="Task_CalculatePricing">
+        <dc:Bounds x="490" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0dx1pb0_di" bpmnElement="Timer_Confirmation">
+        <dc:Bounds x="692" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="98" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_ConfirmationExpired_di" bpmnElement="End_ConfirmationExpired">
+        <dc:Bounds x="812" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="798" y="84.5" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_152a5iu_di" bpmnElement="Gateway_0elym9n">
+        <dc:Bounds x="625" y="225" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_022cog6_di" bpmnElement="Event_022cog6">
+        <dc:Bounds x="212" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="219" y="275" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Activity_AlertSupervisor_di" bpmnElement="Activity_AlertSupervisor">
+        <dc:Bounds x="1030" y="360" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryError_Production_di" bpmnElement="BoundaryError_Production">
+        <dc:Bounds x="902" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="912" y="308" width="17" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryError_Shipping_di" bpmnElement="BoundaryError_Shipping">
+        <dc:Bounds x="1242" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1252" y="308" width="17" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryError_Billing_di" bpmnElement="BoundaryError_Billing">
+        <dc:Bounds x="1072" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1082" y="308" width="17" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ToProduction_di" bpmnElement="Flow_ToProduction">
+        <di:waypoint x="778" y="250" />
+        <di:waypoint x="830" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToBilling_di" bpmnElement="Flow_ToBilling">
+        <di:waypoint x="950" y="250" />
+        <di:waypoint x="1000" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToShipping_di" bpmnElement="Flow_ToShipping">
+        <di:waypoint x="1120" y="250" />
+        <di:waypoint x="1170" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToSuccess_di" bpmnElement="Flow_ToSuccess">
+        <di:waypoint x="1290" y="250" />
+        <di:waypoint x="1342" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ProductionToAlert_di" bpmnElement="Flow_ProductionToAlert">
+        <di:waypoint x="920" y="308" />
+        <di:waypoint x="920" y="400" />
+        <di:waypoint x="1030" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToConfirmationExpired_di" bpmnElement="Flow_ToConfirmationExpired">
+        <di:waypoint x="728" y="140" />
+        <di:waypoint x="812" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BillingToAlert_di" bpmnElement="Flow_BillingToAlert">
+        <di:waypoint x="1090" y="308" />
+        <di:waypoint x="1090" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ShippingToAlert_di" bpmnElement="Flow_ShippingToAlert">
+        <di:waypoint x="1260" y="308" />
+        <di:waypoint x="1260" y="383" />
+        <di:waypoint x="1150" y="383" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AlertToKO_di" bpmnElement="Flow_AlertToKO">
+        <di:waypoint x="1090" y="440" />
+        <di:waypoint x="1090" y="472" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0q0zxaz_di" bpmnElement="Flow_0q0zxaz">
+        <di:waypoint x="650" y="225" />
+        <di:waypoint x="650" y="140" />
+        <di:waypoint x="692" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ugvd14_di" bpmnElement="Flow_1ugvd14">
+        <di:waypoint x="675" y="250" />
+        <di:waypoint x="742" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gctwq7_di" bpmnElement="Flow_0gctwq7">
+        <di:waypoint x="590" y="250" />
+        <di:waypoint x="625" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_FetchDocument_di" bpmnElement="Activity_FetchDocument">
+        <dc:Bounds x="320" y="210" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartToFetch_di" bpmnElement="Flow_StartToFetch">
+        <di:waypoint x="248" y="250" />
+        <di:waypoint x="320" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FetchToPricing_di" bpmnElement="Flow_FetchToPricing">
+        <di:waypoint x="440" y="250" />
+        <di:waypoint x="490" y="250" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

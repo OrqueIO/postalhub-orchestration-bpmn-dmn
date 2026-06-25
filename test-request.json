@@ -1,0 +1,13 @@
+{
+  "clientId": "CLIENT-001",
+  "documentPath": "/docs/lettre.pdf",
+  "pageCount": 15,
+  "duplexPrinting": true,
+  "paperWeight": "80g",
+  "color": "NB",
+  "paperFormat": "A4",
+  "shippingMode": "LRE",
+  "destination": "France",
+  "clientMonthlyVolume": 600,
+  "archiveRequired": false
+}

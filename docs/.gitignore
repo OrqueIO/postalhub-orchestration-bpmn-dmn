@@ -1,0 +1,9 @@
+# Exports générés (ne pas commiter)
+output/
+*.png
+*.svg
+*.pdf
+
+# Fichiers temporaires
+*.tmp
+*.bak
