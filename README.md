@@ -106,7 +106,7 @@ The project implements a **Saga orchestration pattern** with 4 microservices, al
 
 ## Prerequisites
 
-- **Java 21+**
+- **Java 25+**
 - **Maven 3.8+**
 - **Docker & Docker Compose** (for Kafka + PostgreSQL)
 
@@ -685,8 +685,8 @@ Expected: After 48 hours without confirmation, process ends with "Confirmation E
 
 ## Technologies Used
 
-- **Spring Boot 4.0.3**: Application framework
-- **OrqueIO 2.0.3**: BPMN orchestration engine
+- **Spring Boot 4.0.6**: Application framework
+- **OrqueIO 2.0.5**: BPMN orchestration engine
 - **Apache Kafka**: Event streaming platform
 - **Spring Data JPA**: Data persistence
 - **PostgreSQL 16**: Production-grade relational database
